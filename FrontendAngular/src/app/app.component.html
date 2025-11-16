@@ -1,0 +1,141 @@
+<div class="container">
+  <header class="header">
+    <h1>🍔 Gestión de Productos</h1>
+    <p class="subtitle">Sistema CRUD completo - MySQL + C# API + Angular</p>
+  </header>
+
+  <!-- Mensaje de éxito/error -->
+  <div *ngIf="mensaje" class="mensaje" [class.mensaje-success]="tipoMensaje==='success'" [class.mensaje-error]="tipoMensaje==='error'">
+    {{ mensaje }}
+  </div>
+
+  <!-- Selección de restaurante -->
+  <div class="acciones">
+    <label for="restaurante">Filtrar por restaurante:</label>
+    <select id="restaurante" [(ngModel)]="restauranteSeleccionado" (change)="seleccionarRestaurante()">
+      <option [ngValue]="null">Todos</option>
+      <option *ngFor="let r of restaurantes" [ngValue]="r.id">{{ r.nombre }}</option>
+    </select>
+
+    <button class="btn btn-primary" (click)="abrirFormularioCrear()" *ngIf="!mostrarFormulario">➕ Nuevo Producto</button>
+  </div>
+
+  <!-- Formulario de crear/editar -->
+  <div class="formulario-container" *ngIf="mostrarFormulario">
+    <div class="formulario-card">
+      <h2>{{ modoEdicion ? '✏️ Editar Producto' : '➕ Nuevo Producto' }}</h2>
+      <form [formGroup]="productoForm" (ngSubmit)="guardarProducto()">
+        <div class="form-group">
+          <label for="nombre">Nombre del Producto *</label>
+          <input type="text" id="nombre" formControlName="nombre" class="form-control" placeholder="Ej: Hamburguesa Clásica">
+          <div *ngIf="productoForm.get('nombre')?.invalid && productoForm.get('nombre')?.touched" class="error-message">
+            El nombre es requerido y debe tener al menos 3 caracteres
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="precio">Precio *</label>
+          <input type="number" id="precio" formControlName="precio" class="form-control" step="0.01" min="0.01" placeholder="0.00">
+          <div *ngIf="productoForm.get('precio')?.invalid && productoForm.get('precio')?.touched" class="error-message">
+            El precio es requerido y debe ser mayor a 0
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Categoría *</label>
+          <input type="text" id="categoria" formControlName="categoria" class="form-control" placeholder="Ej: Comidas, Bebidas, Pizzas">
+          <div *ngIf="productoForm.get('categoria')?.invalid && productoForm.get('categoria')?.touched" class="error-message">
+            La categoría es requerida
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="stock">Stock *</label>
+          <input type="number" id="stock" formControlName="stock" class="form-control" min="0" placeholder="0">
+          <div *ngIf="productoForm.get('stock')?.invalid && productoForm.get('stock')?.touched" class="error-message">
+            El stock es requerido y debe ser mayor o igual a 0
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="idRestaurante">Restaurante *</label>
+          <select id="idRestaurante" formControlName="idRestaurante" class="form-control">
+            <option [ngValue]="null">Seleccione...</option>
+            <option *ngFor="let r of restaurantes" [ngValue]="r.id">{{ r.nombre }}</option>
+          </select>
+          <div *ngIf="productoForm.get('idRestaurante')?.invalid && productoForm.get('idRestaurante')?.touched" class="error-message">
+            El restaurante es requerido
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success" [disabled]="productoForm.invalid">
+            {{ modoEdicion ? '💾 Actualizar' : '➕ Crear' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cerrarFormulario()">❌ Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de productos -->
+  <div class="productos-container">
+    <div *ngIf="cargando" class="loading"><p>⏳ Cargando productos...</p></div>
+    <div *ngIf="!cargando && productos.length === 0" class="empty-state">
+      <p>📦 No hay productos registrados</p>
+      <p class="empty-hint">Haz clic en "Nuevo Producto" para agregar uno</p>
+    </div>
+
+    <table *ngIf="!cargando && productos.length > 0" class="productos-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Categoría</th>
+          <th>Stock</th>
+          <th>Restaurante</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let producto of productos">
+          <td>{{ producto.id }}</td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ formatearPrecio(producto.precio) }}</td>
+          <td><span class="badge">{{ producto.categoria }}</span></td>
+          <td>
+            <span class="stock" [class.stock-bajo]="producto.stock < 10" [class.stock-ok]="producto.stock >= 10">
+              {{ producto.stock }}
+            </span>
+          </td>
+          <td>{{ getNombreRestaurante(producto.idRestaurante) }}</td>
+          <td class="acciones-cell">
+            <button class="btn btn-edit" (click)="abrirFormularioEditar(producto)" title="Editar">✏️ Editar</button>
+            <button class="btn btn-delete" (click)="eliminarProducto(producto.id)" title="Eliminar">🗑️ Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
